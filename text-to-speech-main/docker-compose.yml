@@ -1,0 +1,40 @@
+version: '3'
+services:
+  my-redis:
+    build:
+      context: .
+      dockerfile: Dockerfile.redis
+    container_name: my-redis-container
+    ports:
+      - "6379:6379"
+    restart: always
+  
+  my-rabbitmq:
+    build:
+      context: .
+      dockerfile: Dockerfile.rabbitmq
+    container_name: my-rabbitmq-container
+    ports:
+      - "5672:5672"
+    restart: always
+  
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.celery
+    container_name: celery-worker
+    restart: always
+
+  django-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    container_name: django-server
+    command: >
+      sh -c '
+              python manage.py migrate
+              python manage.py runserver 0.0.0.0:8000;
+            '
+    ports:
+      - "8000:8000"
+    restart: always
